@@ -10,7 +10,7 @@ function h($v){ return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 $pdo = getDBConnection();
 $alert = ['type'=>'','msg'=>''];
 
-/* Ensure table exists (no FK to avoid engine mismatches; optional FK below) */
+/* Ensure table exists */
 $pdo->exec("
 CREATE TABLE IF NOT EXISTS user_payment_methods (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -30,20 +30,17 @@ CREATE TABLE IF NOT EXISTS user_payment_methods (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ");
 try {
-  $pdo->exec("
-    ALTER TABLE user_payment_methods
+  $pdo->exec("ALTER TABLE user_payment_methods
     ADD CONSTRAINT fk_upm_user
-    FOREIGN KEY (user_id) REFERENCES users(user_id)
-    ON DELETE CASCADE
-  ");
-} catch (Throwable $e) { /* fine if it fails */ }
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE");
+} catch (Throwable $e) {}
 
 /* Fetch user (for sidebar) */
 $u = $pdo->prepare("SELECT username, profile_picture FROM users WHERE user_id=?");
 $u->execute([$user_id]);
 $user = $u->fetch(PDO::FETCH_ASSOC) ?: ['username'=>'','profile_picture'=>null];
 
-/* Actions: add card / set default / delete */
+/* Actions */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $action = $_POST['action'] ?? '';
   try {
@@ -56,17 +53,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       if ($name === '') throw new Exception('Name on card is required.');
       if (strlen($num) < 12 || strlen($num) > 19) throw new Exception('Enter a valid card number.');
-      if ($exp_m < 1 || $exp_m > 12) throw new Exception('Enter a valid expiry month (1–12).');
+      if ($exp_m < 1 || $exp_m > 12) throw new Exception('Enter a valid expiry month.');
       if ($exp_y < (int)date('Y') || $exp_y > (int)date('Y') + 20) throw new Exception('Enter a valid expiry year.');
 
       $last4 = substr($num, -4);
       $hasAny = (int)$pdo->query("SELECT COUNT(*) FROM user_payment_methods WHERE user_id = ".(int)$user_id)->fetchColumn() > 0;
 
-      $ins = $pdo->prepare("
-        INSERT INTO user_payment_methods (user_id, type, brand, last4, name_on_card, exp_month, exp_year, is_default)
-        VALUES (?, 'card', ?, ?, ?, ?, ?, ?)
-      ");
-      $ins->execute([$user_id, ($brand ?: null), $last4, $name, $exp_m, $exp_y, $hasAny ? 0 : 1]);
+      $pdo->prepare("INSERT INTO user_payment_methods (user_id,type,brand,last4,name_on_card,exp_month,exp_year,is_default)
+                     VALUES (?,'card',?,?,?,?,?,?)")
+          ->execute([$user_id, ($brand ?: null), $last4, $name, $exp_m, $exp_y, $hasAny ? 0 : 1]);
 
       $alert = ['type'=>'success','msg'=>'Card saved (only last 4 stored).'];
     } elseif ($action === 'set_default') {
@@ -110,10 +105,7 @@ try {
 <title>Banks & Cards - FitFuel</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-<style>
-  .orange-btn{background:#ee4d2d}.orange-btn:hover{background:#d63f20}
-  .muted{color:#6b7280}
-</style>
+<style>.orange-btn{background:#ee4d2d}.orange-btn:hover{background:#d63f20}.muted{color:#6b7280}</style>
 </head>
 <body class="bg-[#f6f6f6] text-slate-700 min-h-screen flex flex-col">
   <!-- top -->
@@ -242,7 +234,11 @@ try {
       </section>
     </div>
   </main>
+  <?php // partials/footer.php ?>
+<footer class="bg-slate-800 text-white py-12 mt-auto">
+  <div class="container mx-auto px-4 text-center">
+    <p>&copy; 2024 FitFuel. All rights reserved.</p>
+  </div>
+</footer>
 
-  <?php include __DIR__ . '/partials/footer.php'; ?>
-</body>
 </html>

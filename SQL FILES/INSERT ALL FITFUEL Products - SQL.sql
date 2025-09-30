@@ -1,5 +1,5 @@
 INSERT INTO products 
-(name, description, price, category_id, subcategory_id, stock_quantity, status, is_popular, is_best_seller) VALUES
+(name, description, price, category_id, subcategory_id, stock, status, is_popular, is_best_seller) VALUES
 
 -- Gym Accessories: Lifting Gear
 ('Weightlifting Gloves', 'Padded gloves for better grip and hand protection during heavy lifts.', 990.00, 1, 11, 50, 'active', 0, 0),

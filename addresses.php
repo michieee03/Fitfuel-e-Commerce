@@ -1,4 +1,8 @@
 <?php
+/* =========================================================
+   path: addresses.php
+   why: Manage addresses; unchanged except minor hardening
+   ========================================================= */
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once 'customer_auth_check.php';
 require_once 'config/database.php';
@@ -14,7 +18,7 @@ try {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
   }
 
-  // Ensure shipping_addresses has address_line3
+  // Ensure shipping_addresses has address_line3 (idempotent)
   try {
     $cols = $pdo->query("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'shipping_addresses'")
                 ->fetchAll(PDO::FETCH_COLUMN);
@@ -23,17 +27,17 @@ try {
     }
   } catch (Throwable $e) {}
 
-  // Load user basic info (for avatar/user display)
+  // Load user basic info (for header avatar)
   $u = $pdo->prepare("SELECT username, first_name, last_name, phone, profile_picture FROM users WHERE user_id = ?");
   $u->execute([$user_id]);
   $user = $u->fetch() ?: ['username'=>'User','first_name'=>'','last_name'=>'','phone'=>'','profile_picture'=>''];
 
-  // Load addresses
+  // Load addresses, default first
   $addrStmt = $pdo->prepare("SELECT * FROM shipping_addresses WHERE user_id = ? ORDER BY is_default DESC, updated_at DESC, created_at DESC");
   $addrStmt->execute([$user_id]);
   $addresses = $addrStmt->fetchAll();
 
-  // Cart count for header
+  // Cart count
   $cart_count = 0;
   try {
     $cs = $pdo->prepare("SELECT COALESCE(SUM(ci.quantity),0) c FROM cart c LEFT JOIN cart_items ci ON c.cart_id=ci.cart_id WHERE c.user_id=?");
@@ -59,7 +63,6 @@ try {
   <style>.orange-btn{background:#ee4d2d}.orange-btn:hover{background:#d63f20}</style>
 </head>
 <body class="font-body bg-[#f6f6f6] text-slate-700 min-h-screen flex flex-col">
-  <!-- top bars -->
   <nav class="bg-white text-black py-2">
     <div class="container mx-auto px-4">
       <div class="flex justify-end space-x-6 text-sm">
@@ -94,10 +97,8 @@ try {
     <div class="container mx-auto px-4 py-8">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
 
-        <!-- LEFT SIDEBAR (use shared include) -->
         <?php include __DIR__ . '/sidebar.php'; ?>
 
-        <!-- MAIN CARD -->
         <section class="md:col-span-3 bg-white rounded-lg border border-gray-200">
           <div class="p-6 border-b">
             <h1 class="text-[20px] font-semibold text-slate-900">My Addresses</h1>
@@ -397,7 +398,7 @@ function openEditModal(btn){
 
   setTimeout(()=>{
     const r = document.getElementById('region');
-    if (!r.options.length) return; // wait until regions loaded
+    if (!r.options.length) return;
     if (window.editPSGCData.region_code) {
       r.value = window.editPSGCData.region_code;
       r.dispatchEvent(new Event('change'));

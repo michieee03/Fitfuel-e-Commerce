@@ -62,7 +62,7 @@ CREATE TABLE products (
   category_id BIGINT UNSIGNED,
   subcategory_id BIGINT UNSIGNED,
   images JSON,
-  stock_quantity INT NOT NULL DEFAULT 0,
+  stock INT NOT NULL DEFAULT 0,
   status ENUM('active','inactive') NOT NULL DEFAULT 'active',
   is_popular BOOLEAN NOT NULL DEFAULT FALSE,
   is_best_seller BOOLEAN NOT NULL DEFAULT FALSE,
