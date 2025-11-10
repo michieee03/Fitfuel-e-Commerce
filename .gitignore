@@ -8,14 +8,12 @@ __pycache__/
 .venv/
 venv/
 
-# Node (if any)
-node_modules/
-dist/
-build/
+# Uploads & database
+uploads/
+fitfuel.db
+server.log
 
-# IDE
+# IDE / logs
 .vscode/
 .idea/
-
-# Logs
 *.log
