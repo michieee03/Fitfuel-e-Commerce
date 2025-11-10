@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}My Addresses - FitFuel{% endblock %}
+
+{% block content %}
+<!-- Page-level header removed; using global header from base.html -->
+
+<div class="min-h-screen bg-gray-50 py-12">
+    <div class="container mx-auto px-4 max-w-5xl">
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">My Addresses</h1>
+            <p class="text-gray-600">
+                <a href="{{ url_for('profile.profile') }}" class="hover:text-emerald-500">Profile</a>
+                <i class="fas fa-chevron-right text-xs mx-2"></i>
+                <span>Addresses</span>
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Address List (API-driven) -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Saved Addresses</h2>
+                <div id="addressList" class="space-y-4">
+                    <div class="text-gray-500">Loading addresses…</div>
+                </div>
+            </div>
+
+            <!-- Add / Edit Form -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Add / Edit Address</h2>
+                <form id="addressForm" class="space-y-4">
+                    <input type="hidden" name="address_id" id="address_id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                            <input name="full_name" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Phone</label>
+                            <input name="phone" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Address Line 1</label>
+                            <input name="address_line1" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Address Line 2 (optional)</label>
+                            <input name="address_line2" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Province</label>
+                            <select name="province" id="provinceSelect" required class="w-full px-4 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent"></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">City / Municipality</label>
+                            <select name="city" id="citySelect" required class="w-full px-4 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent"></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Postal Code</label>
+                            <input name="postal_code" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Country</label>
+                            <input name="country" value="Philippines" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
+                        </div>
+                    </div>
+
+                    <label class="inline-flex items-center mt-2">
+                        <input type="checkbox" name="is_default" class="mr-2"> Set as default
+                    </label>
+
+                    <div class="flex justify-end space-x-3 mt-6 pt-4 border-t">
+                        <button type="button" onclick="resetForm()" 
+                                class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-6 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors">
+                            <i class="fas fa-save mr-2"></i>Save Address
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+async function fetchAddresses() {
+  const list = document.getElementById('addressList');
+  list.innerHTML = '<div class="text-gray-500">Loading addresses…</div>';
+  const res = await fetch('/api/addresses');
+  if (!res.ok) { list.innerHTML = '<div class="text-red-600">Failed to load addresses.</div>'; return; }
+  const data = await res.json();
+  const items = (data.addresses || []).map(renderAddressItem).join('');
+  list.innerHTML = items || '<div class="text-gray-500">No addresses yet.</div>';
+}
+
+function renderAddressItem(addr) {
+  return `
+    <div class="border rounded-lg p-4 flex justify-between items-start hover:shadow-md transition-shadow">
+      <div class="flex-1">
+        <p class="font-semibold text-gray-800">${escapeHtml(addr.full_name)}</p>
+        <p class="text-sm text-gray-600">${escapeHtml(addr.phone || '')}</p>
+        <p class="text-sm text-gray-700 mt-2">
+          ${escapeHtml(addr.address_line1)}${addr.address_line2 ? ', ' + escapeHtml(addr.address_line2) : ''},
+          ${escapeHtml(addr.city)}, ${escapeHtml(addr.province)} ${escapeHtml(addr.postal_code)}, ${escapeHtml(addr.country)}
+        </p>
+        ${addr.is_default ? '<span class="inline-block mt-2 px-2 py-1 text-xs bg-emerald-100 text-emerald-700 rounded font-semibold">Default</span>' : ''}
+      </div>
+      <div class="flex items-center space-x-2 ml-4">
+        <button class="px-3 py-2 text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 rounded transition-colors"
+                onclick="editAddress(${addr.address_id})">
+          <i class="fas fa-edit mr-1"></i>Edit
+        </button>
+        <button class="px-3 py-2 text-xs bg-gray-100 hover:bg-gray-200 rounded transition-colors ${addr.is_default ? 'opacity-50 cursor-not-allowed' : ''}" 
+                ${addr.is_default ? 'disabled' : ''}
+                onclick="setDefault(${addr.address_id})">Set Default</button>
+        <button class="px-3 py-2 text-xs bg-red-100 text-red-700 hover:bg-red-200 rounded transition-colors"
+                onclick="deleteAddress(${addr.address_id})">
+          <i class="fas fa-trash mr-1"></i>Delete
+        </button>
+      </div>
+    </div>`;
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"]+/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));
+}
+
+async function setDefault(id) {
+  const res = await fetch(`/api/addresses/${id}/set-default`, { method: 'POST' });
+  if (res.ok) fetchAddresses();
+}
+
+async function editAddress(id) {
+  const res = await fetch(`/api/addresses/${id}`);
+  if (!res.ok) { alert('Failed to load address'); return; }
+  const data = await res.json();
+  if (!data.success || !data.address) { alert('Address not found'); return; }
+  
+  const addr = data.address;
+  const form = document.getElementById('addressForm');
+  
+  // Populate form fields
+  document.getElementById('address_id').value = addr.address_id;
+  form.full_name.value = addr.full_name || '';
+  form.phone.value = addr.phone || '';
+  form.address_line1.value = addr.address_line1 || '';
+  form.address_line2.value = addr.address_line2 || '';
+  form.postal_code.value = addr.postal_code || '';
+  form.country.value = addr.country || 'Philippines';
+  form.is_default.checked = addr.is_default || false;
+  
+  // Populate province first, then cities
+  await populateProvinces();
+  form.province.value = addr.province || '';
+  if (addr.province) {
+    await populateCitiesForProvince(addr.province);
+    form.city.value = addr.city || '';
+  }
+  
+  // Scroll to form and update title
+  document.querySelector('h2.text-2xl').textContent = 'Edit Address';
+  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetForm() {
+  const form = document.getElementById('addressForm');
+  form.reset();
+  document.getElementById('address_id').value = '';
+  document.querySelector('h2.text-2xl').textContent = 'Add / Edit Address';
+  populateProvinces();
+}
+
+async function deleteAddress(id) {
+  if (!confirm('Delete this address?')) return;
+  const res = await fetch(`/api/addresses/${id}`, { method: 'DELETE' });
+  if (res.ok) {
+    fetchAddresses();
+    resetForm(); // Clear form if editing deleted address
+  } else {
+    alert('Failed to delete address');
+  }
+}
+
+async function populateProvinces() {
+  const provinceSelect = document.getElementById('provinceSelect');
+  const citySelect = document.getElementById('citySelect');
+  provinceSelect.innerHTML = '<option value="" disabled selected>Loading provinces…</option>';
+  citySelect.innerHTML = '<option value="" disabled selected>Select province first</option>';
+  const res = await fetch('/api/locations/provinces');
+  if (!res.ok) { provinceSelect.innerHTML = '<option>Failed to load</option>'; return; }
+  const data = await res.json();
+  const provinces = data.provinces || [];
+  provinceSelect.innerHTML = '<option value="" disabled selected>Select a province</option>' +
+    provinces.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+}
+
+async function populateCitiesForProvince(province) {
+  const citySelect = document.getElementById('citySelect');
+  citySelect.innerHTML = '<option value="" disabled selected>Loading cities…</option>';
+  const res = await fetch(`/api/locations/cities/${encodeURIComponent(province)}`);
+  if (!res.ok) { citySelect.innerHTML = '<option>Failed to load</option>'; return; }
+  const data = await res.json();
+  const cities = data.cities || [];
+  citySelect.innerHTML = '<option value="" disabled selected>Select a city/municipality</option>' +
+    cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+}
+
+document.getElementById('addressForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const addressId = document.getElementById('address_id').value;
+  const payload = {
+    full_name: form.full_name.value,
+    phone: form.phone.value,
+    address_line1: form.address_line1.value,
+    address_line2: form.address_line2.value,
+    city: form.city.value,
+    province: form.province.value,
+    postal_code: form.postal_code.value,
+    country: form.country.value,
+    is_default: form.is_default.checked
+  };
+  
+  // Use PUT for update, POST for create
+  const url = addressId ? `/api/addresses/${addressId}` : '/api/addresses';
+  const method = addressId ? 'PUT' : 'POST';
+  
+  const res = await fetch(url, {
+    method: method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  
+  if (res.ok) {
+    const data = await res.json();
+    if (data.success) {
+      resetForm();
+      fetchAddresses();
+      alert(addressId ? 'Address updated successfully!' : 'Address added successfully!');
+    } else {
+      alert(data.message || 'Failed to save address');
+    }
+  } else {
+    const error = await res.json().catch(() => ({ message: 'Failed to save address' }));
+    alert(error.message || 'Failed to save address');
+  }
+});
+
+document.getElementById('provinceSelect').addEventListener('change', (e) => {
+  const province = e.target.value;
+  if (province) populateCitiesForProvince(province);
+});
+
+fetchAddresses();
+populateProvinces();
+</script>
+{% endblock %}
+
+{% endblock %}
+
+

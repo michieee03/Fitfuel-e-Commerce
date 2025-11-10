@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmation - FitFuel{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-12 mt-16">
+    <div class="container mx-auto px-4">
+        <!-- Success Message -->
+        <div class="max-w-4xl mx-auto mb-8">
+            <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+                <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check-circle text-emerald-500 text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Order Placed Successfully!</h1>
+                <p class="text-gray-600 mb-4">Thank you for your purchase. Your order has been confirmed.</p>
+                <p class="text-sm text-gray-500">Order confirmation has been sent to your email</p>
+            </div>
+        </div>
+
+        <!-- Order Details -->
+        <div class="max-w-4xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Order Information -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Order Summary -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                            <i class="fas fa-receipt text-emerald-500 mr-3"></i>
+                            Order Summary
+                        </h2>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6 pb-6 border-b">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Order Number</p>
+                                <p class="font-semibold text-lg">#{{ order.order_id }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Order Date</p>
+                                <p class="font-semibold">{{ order.created_at.strftime('%B %d, %Y') }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Order Status</p>
+                                <span class="inline-block px-3 py-1 rounded-full text-sm font-semibold
+                                    {% if order.status == 'delivered' %}bg-green-100 text-green-700
+                                    {% elif order.status == 'shipped' %}bg-blue-100 text-blue-700
+                                    {% elif order.status == 'processing' %}bg-yellow-100 text-yellow-700
+                                    {% elif order.status == 'pending' %}bg-gray-100 text-gray-700
+                                    {% elif order.status == 'cancelled' %}bg-red-100 text-red-700
+                                    {% else %}bg-gray-100 text-gray-700{% endif %}">
+                                    {{ order.status.title() }}
+                                </span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Payment Method</p>
+                                <p class="font-semibold">
+                                    {% if order.payment_method == 'cash_on_delivery' or order.payment_method == 'cod' %}
+                                        Cash on Delivery
+                                    {% elif order.payment_method == 'card' %}
+                                        Credit/Debit Card
+                                    {% elif order.payment_method == 'paypal' %}
+                                        PayPal
+                                    {% elif order.payment_method == 'bank' or order.payment_method == 'bank_transfer' %}
+                                        Bank Transfer
+                                    {% else %}
+                                        {{ order.payment_method|title }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Order Items -->
+                        <h3 class="font-semibold text-lg text-gray-800 mb-4">Items Ordered</h3>
+                        <div class="space-y-4">
+                            {% for item in order.order_items.all() %}
+                            <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                                <div class="w-20 h-20 flex-shrink-0 overflow-hidden rounded-md border border-gray-200">
+                                    {% if item.product.images %}
+                                        {% set img = item.product.images|from_json if item.product.images is string else item.product.images %}
+                                        {% if img and img|length > 0 %}
+                                            <img src="/{{ img[0] }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                                        {% else %}
+                                            <div class="w-full h-full bg-gray-200 flex items-center justify-center">
+                                                <i class="fas fa-image text-gray-400"></i>
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="w-full h-full bg-gray-200 flex items-center justify-center">
+                                            <i class="fas fa-image text-gray-400"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-4 flex-1">
+                                    <h4 class="font-semibold text-gray-800">{{ item.product.name }}</h4>
+                                    <p class="text-sm text-gray-600 mt-1">Quantity: {{ item.quantity }}</p>
+                                    <p class="text-sm text-gray-600">Price: ₱{{ "%.2f"|format(item.price) }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-lg font-bold text-emerald-600">₱{{ "%.2f"|format(item.quantity * item.price) }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Shipping Address -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-map-marker-alt text-emerald-500 mr-3"></i>
+                            Shipping Address
+                        </h2>
+                        {% if order.shipping_address %}
+                        <div class="text-gray-700">
+                            <p class="font-semibold text-lg">{{ order.shipping_address.full_name }}</p>
+                            <p class="mt-2">{{ order.shipping_address.address_line1 }}</p>
+                            {% if order.shipping_address.address_line2 %}
+                            <p>{{ order.shipping_address.address_line2 }}</p>
+                            {% endif %}
+                            <p>{{ order.shipping_address.city }}, {{ order.shipping_address.state }}</p>
+                            <p>{{ order.shipping_address.postal_code }}</p>
+                            <p>{{ order.shipping_address.country }}</p>
+                            <p class="mt-2">
+                                <i class="fas fa-phone mr-2"></i>{{ order.shipping_address.phone }}
+                            </p>
+                        </div>
+                        {% else %}
+                        <p class="text-gray-500">No shipping address provided</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Order Total -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-lg shadow-md p-6 sticky top-24">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Order Total</h2>
+                        
+                        {% set subtotal = order.total_amount|float %}
+                        {% set shipping = 100.00 %}
+                        {% set tax = subtotal * 0.12 %}
+                        
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between text-gray-600">
+                                <span>Subtotal</span>
+                                <span>₱{{ "%.2f"|format(subtotal) }}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-600">
+                                <span>Shipping Fee</span>
+                                <span>₱{{ "%.2f"|format(shipping) }}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-600">
+                                <span>Tax (12%)</span>
+                                <span>₱{{ "%.2f"|format(tax) }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t pt-4 mb-6">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xl font-bold text-gray-800">Total</span>
+                                <span class="text-2xl font-bold text-emerald-600">₱{{ "%.2f"|format(subtotal + shipping + tax) }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="space-y-3">
+                            <a href="{{ url_for('profile.my_orders') }}" 
+                               class="w-full bg-emerald-600 text-white py-3 px-4 rounded-lg text-center font-semibold hover:bg-emerald-700 transition-colors block">
+                                <i class="fas fa-list mr-2"></i>View All Orders
+                            </a>
+                            <a href="{{ url_for('shop.shop') }}" 
+                               class="w-full bg-white border-2 border-emerald-600 text-emerald-600 py-3 px-4 rounded-lg text-center font-semibold hover:bg-emerald-50 transition-colors block">
+                                <i class="fas fa-shopping-bag mr-2"></i>Continue Shopping
+                            </a>
+                            <button onclick="window.print()" 
+                                    class="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg text-center font-semibold hover:bg-gray-200 transition-colors">
+                                <i class="fas fa-print mr-2"></i>Print Order
+                            </button>
+                        </div>
+
+                        <!-- Help Section -->
+                        <div class="mt-6 pt-6 border-t">
+                            <p class="text-sm text-gray-600 mb-3">
+                                <i class="fas fa-question-circle mr-2 text-emerald-500"></i>
+                                Need help with your order?
+                            </p>
+                            <a href="#" class="text-sm text-emerald-600 hover:text-emerald-700 font-semibold">
+                                Contact Customer Support
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="max-w-4xl mx-auto mt-6">
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                <div class="flex items-start">
+                    <i class="fas fa-info-circle text-blue-500 text-xl mr-3 mt-1"></i>
+                    <div>
+                        <h3 class="font-semibold text-blue-900 mb-1">What happens next?</h3>
+                        <ul class="text-sm text-blue-800 space-y-1">
+                            <li>• You will receive an order confirmation email shortly</li>
+                            <li>• We'll send you tracking information once your order ships</li>
+                            <li>• Estimated delivery: 3-5 business days</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+    .sticky, nav, footer, button {
+        display: none !important;
+    }
+    .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+    }
+}
+</style>
+{% endblock %}
+

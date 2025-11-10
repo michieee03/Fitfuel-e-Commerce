@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist - FitFuel{% endblock %}
+
+{% block content %}
+<!-- Page-level header removed; using global header from base.html -->
+
+<!-- Wishlist Content -->
+<div class="min-h-screen bg-gray-50 py-12">
+    <div class="container mx-auto px-4">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-heart text-red-500 mr-3"></i>My Wishlist
+            </h1>
+            <p class="text-gray-600">
+                <a href="{{ url_for('main.index') }}" class="hover:text-emerald-500">Home</a> 
+                <i class="fas fa-chevron-right text-xs mx-2"></i> 
+                <span>Wishlist</span>
+            </p>
+        </div>
+
+        {% if wishlist_items %}
+        <div class="mb-6 flex justify-between items-center">
+            <p class="text-gray-600">
+                <span class="font-semibold text-gray-800">{{ wishlist_items|length }}</span> 
+                {{ 'item' if wishlist_items|length == 1 else 'items' }} in your wishlist
+            </p>
+            <a href="{{ url_for('shop.shop') }}" class="text-emerald-600 hover:text-emerald-700 font-semibold">
+                <i class="fas fa-plus mr-2"></i>Add More Items
+            </a>
+        </div>
+
+        <!-- Wishlist Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for item in wishlist_items %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300" 
+                 id="wishlist-item-{{ item.wishlist_id }}">
+                <!-- Product Image -->
+                <div class="relative group">
+                    <a href="{{ url_for('main.product_detail', product_id=item.product.product_id) }}">
+                        {% if item.product.images %}
+                            {% set img = item.product.images|from_json if item.product.images is string else item.product.images %}
+                            {% if img and img|length > 0 %}
+                                <img src="/{{ img[0] }}" alt="{{ item.product.name }}" 
+                                     class="w-full h-64 object-cover">
+                            {% else %}
+                                <div class="w-full h-64 bg-gray-200 flex items-center justify-center">
+                                    <i class="fas fa-image text-gray-400 text-4xl"></i>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="w-full h-64 bg-gray-200 flex items-center justify-center">
+                                <i class="fas fa-image text-gray-400 text-4xl"></i>
+                            </div>
+                        {% endif %}
+                    </a>
+
+                    <!-- Remove from Wishlist Button -->
+                    <button onclick="removeFromWishlist({{ item.wishlist_id }})" 
+                            class="absolute top-3 right-3 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all duration-300 opacity-0 group-hover:opacity-100"
+                            title="Remove from wishlist">
+                        <i class="fas fa-heart text-lg"></i>
+                    </button>
+
+                    <!-- Stock Badge -->
+                    {% if item.product.stock == 0 %}
+                        <div class="absolute top-3 left-3 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                            Out of Stock
+                        </div>
+                    {% elif item.product.stock < 10 %}
+                        <div class="absolute top-3 left-3 bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                            Low Stock
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Product Details -->
+                <div class="p-4">
+                    <p class="text-xs text-gray-500 mb-1">
+                        {{ item.product.category.name if item.product.category else 'Uncategorized' }}
+                    </p>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2 line-clamp-2 h-14">
+                        <a href="{{ url_for('main.product_detail', product_id=item.product.product_id) }}" 
+                           class="hover:text-emerald-500">
+                            {{ item.product.name }}
+                        </a>
+                    </h3>
+
+                    <!-- Price -->
+                    <div class="mb-3">
+                        <p class="text-2xl font-bold text-emerald-600">₱{{ "%.2f"|format(item.product.price) }}</p>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex space-x-2">
+                        {% if item.product.stock > 0 %}
+                            <button onclick="addToCart({{ item.product.product_id }}, {{ item.wishlist_id }})" 
+                                    class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white py-2 px-4 rounded-lg font-semibold transition-colors">
+                                <i class="fas fa-shopping-cart mr-2"></i>Add to Cart
+                            </button>
+                        {% else %}
+                            <button disabled 
+                                    class="flex-1 bg-gray-300 text-gray-500 py-2 px-4 rounded-lg font-semibold cursor-not-allowed">
+                                Out of Stock
+                            </button>
+                        {% endif %}
+                        <a href="{{ url_for('main.product_detail', product_id=item.product.product_id) }}" 
+                           class="bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-4 rounded-lg transition-colors"
+                           title="View details">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+
+                    <!-- Added Date -->
+                    <p class="text-xs text-gray-400 mt-3">
+                        <i class="fas fa-clock mr-1"></i>
+                        Added {{ item.created_at.strftime('%b %d, %Y') }}
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 flex justify-center space-x-4">
+            <a href="{{ url_for('shop.shop') }}" 
+               class="bg-gray-800 hover:bg-gray-700 text-white font-bold px-8 py-3 rounded-lg transition-colors">
+                <i class="fas fa-shopping-bag mr-2"></i>Continue Shopping
+            </a>
+            <button onclick="addAllToCart()" 
+                    class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-8 py-3 rounded-lg transition-colors">
+                <i class="fas fa-cart-plus mr-2"></i>Add All to Cart
+            </button>
+        </div>
+
+        {% else %}
+        <!-- Empty Wishlist -->
+        <div class="bg-white rounded-lg shadow-md p-12 text-center">
+            <div class="mb-6">
+                <i class="fas fa-heart-broken text-gray-300 text-8xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Your wishlist is empty</h2>
+            <p class="text-gray-600 mb-8">Save your favorite items here and never lose track of what you love!</p>
+            <a href="{{ url_for('shop.shop') }}" 
+               class="inline-block bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-8 py-4 rounded-lg transition-colors">
+                <i class="fas fa-shopping-bag mr-2"></i>Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Remove item from wishlist
+function removeFromWishlist(wishlistId) {
+    if (!confirm('Remove this item from your wishlist?')) {
+        return;
+    }
+
+    fetch('/wishlist/remove', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            wishlist_id: wishlistId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove item from DOM with animation
+            const itemElement = document.getElementById(`wishlist-item-${wishlistId}`);
+            itemElement.style.opacity = '0';
+            itemElement.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                itemElement.remove();
+                
+                // Reload if wishlist is empty
+                const remainingItems = document.querySelectorAll('[id^="wishlist-item-"]').length;
+                if (remainingItems === 0) {
+                    location.reload();
+                }
+            }, 300);
+        } else {
+            alert(data.message || 'Error removing item');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error removing item from wishlist');
+    });
+}
+
+// Add single item to cart
+function addToCart(productId, wishlistId) {
+    fetch('/add-to-cart', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `product_id=${productId}&quantity=1`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success message
+            alert('Added to cart!');
+            // Optionally remove from wishlist
+            if (confirm('Remove from wishlist?')) {
+                removeFromWishlist(wishlistId);
+            }
+        } else {
+            alert(data.message || 'Error adding to cart');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding to cart');
+    });
+}
+
+// Add all items to cart
+function addAllToCart() {
+    const wishlistItems = document.querySelectorAll('[id^="wishlist-item-"]');
+    
+    if (wishlistItems.length === 0) {
+        return;
+    }
+
+    if (!confirm(`Add all ${wishlistItems.length} items to cart?`)) {
+        return;
+    }
+
+    let addedCount = 0;
+    let totalCount = wishlistItems.length;
+
+    wishlistItems.forEach((item) => {
+        const itemId = item.id.replace('wishlist-item-', '');
+        const productId = item.querySelector('[onclick*="addToCart"]')?.getAttribute('onclick')?.match(/\d+/)?.[0];
+        
+        if (productId) {
+            fetch('/add-to-cart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `product_id=${productId}&quantity=1`
+            })
+            .then(response => response.json())
+            .then(data => {
+                addedCount++;
+                if (addedCount === totalCount) {
+                    alert(`Successfully added ${addedCount} items to cart!`);
+                    if (confirm('Clear your wishlist?')) {
+                        location.reload();
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    });
+}
+</script>
+{% endblock %}
+

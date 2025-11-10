@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Account Settings - FitFuel{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-10">
+  <div class="container mx-auto px-4 max-w-3xl">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Account Settings</h1>
+
+    <!-- My Account -->
+    <div class="bg-white rounded-lg shadow mb-6">
+      <div class="px-6 py-3 text-gray-500 uppercase text-xs tracking-wider border-b">My Account</div>
+      <ul class="divide-y">
+        <li>
+          <a href="{{ url_for('profile.profile_edit') }}" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50">
+            <span class="text-gray-800">Account &amp; Security</span>
+            <i class="fas fa-chevron-right text-gray-400"></i>
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('profile.addresses') }}" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50">
+            <span class="text-gray-800">My Addresses</span>
+            <i class="fas fa-chevron-right text-gray-400"></i>
+          </a>
+        </li>
+        <li>
+          <button class="w-full text-left flex items-center justify-between px-6 py-4 text-gray-400 cursor-not-allowed" title="Coming soon">
+            <span>Bank Accounts / Cards</span>
+            <i class="fas fa-lock"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Settings -->
+    <div class="bg-white rounded-lg shadow mb-6">
+      <div class="px-6 py-3 text-gray-500 uppercase text-xs tracking-wider border-b">Settings</div>
+      <ul class="divide-y">
+        <li>
+          <button class="w-full text-left flex items-center justify-between px-6 py-4 text-gray-700 hover:bg-gray-50">
+            <span>Chat Setting</span>
+            <i class="fas fa-chevron-right text-gray-400"></i>
+          </button>
+        </li>
+        <li>
+          <a href="{{ url_for('profile.addresses') }}" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50">
+            <span class="text-gray-800">Notification Settings</span>
+            <i class="fas fa-chevron-right text-gray-400"></i>
+          </a>
+        </li>
+        <li>
+          <button class="w-full text-left flex items-center justify-between px-6 py-4 text-gray-700 hover:bg-gray-50">
+            <span>Privacy Settings</span>
+            <i class="fas fa-chevron-right text-gray-400"></i>
+          </button>
+        </li>
+        <li>
+          <button class="w-full text-left flex items-center justify-between px-6 py-4 text-gray-700 hover:bg-gray-50">
+            <span>Blocked Users</span>
+            <i class="fas fa-chevron-right text-gray-400"></i>
+          </button>
+        </li>
+        <li>
+          <button class="w-full text-left flex items-center justify-between px-6 py-4 text-gray-700 hover:bg-gray-50">
+            <span>Language</span>
+            <span class="text-gray-400">English</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Support -->
+    <div class="bg-white rounded-lg shadow mb-6">
+      <div class="px-6 py-3 text-gray-500 uppercase text-xs tracking-wider border-b">Support</div>
+      <ul class="divide-y">
+        <li><button class="w-full text-left flex items-center justify-between px-6 py-4 hover:bg-gray-50"><span>Help Centre</span><i class="fas fa-chevron-right text-gray-400"></i></button></li>
+        <li><button class="w-full text-left flex items-center justify-between px-6 py-4 hover:bg-gray-50"><span>Community Rules</span><i class="fas fa-chevron-right text-gray-400"></i></button></li>
+        <li><button class="w-full text-left flex items-center justify-between px-6 py-4 hover:bg-gray-50"><span>Policies</span><i class="fas fa-chevron-right text-gray-400"></i></button></li>
+        <li><button class="w-full text-left flex items-center justify-between px-6 py-4 hover:bg-gray-50"><span>About</span><i class="fas fa-chevron-right text-gray-400"></i></button></li>
+        <li><button class="w-full text-left flex items-center justify-between px-6 py-4 hover:bg-gray-50"><span>Request Account Deletion</span><i class="fas fa-chevron-right text-gray-400"></i></button></li>
+      </ul>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4">
+      <a href="{{ url_for('auth.logout') }}" class="block w-full text-center bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3 rounded">Switch Account / Log Out</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

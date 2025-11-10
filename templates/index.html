@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Home - FitFuel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .carousel-slide { 
+        display: none;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+    }
+    .carousel-slide.active { 
+        display: block;
+        opacity: 1;
+    }
+    
+    .carousel-dot {                                     
+        transition: all 0.3s ease;
+    }
+    
+    .carousel-dot.bg-opacity-100 {
+        width: 2rem;
+        border-radius: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Carousel Section -->
+<section class="relative h-screen min-h-[600px] overflow-hidden bg-black">
+    <!-- Carousel Slides -->
+    <div class="carousel-slide active relative h-full">
+        <img src="/img/carousel/C1.png" alt="FitFuel Hero 1" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center z-10 px-4">
+            <div class="text-white text-center max-w-4xl">
+                <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight drop-shadow-lg">Transform Your Fitness Journey</h1>
+                <p class="text-xl md:text-2xl font-light mb-8">Premium equipment and supplements for every athlete</p>
+                <a href="{{ url_for('shop.shop') }}" 
+                   class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-10 py-4 rounded-lg shadow-lg transition-all duration-300 inline-block text-lg">
+                    Shop Now <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="carousel-slide relative h-full">
+        <img src="/img/carousel/C2.png" alt="FitFuel Hero 2" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center z-10 px-4">
+            <div class="text-white text-center max-w-4xl">
+                <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight drop-shadow-lg">Build Strength & Power</h1>
+                <p class="text-xl md:text-2xl font-light mb-8">Professional gym equipment for serious training</p>
+                <a href="{{ url_for('shop.shop', category=2) }}" 
+                   class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-10 py-4 rounded-lg shadow-lg transition-all duration-300 inline-block text-lg">
+                    Browse Equipment <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="carousel-slide relative h-full">
+        <img src="/img/carousel/C3.png" alt="FitFuel Hero 3" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center z-10 px-4">
+            <div class="text-white text-center max-w-4xl">
+                <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight drop-shadow-lg">Fuel Your Performance</h1>
+                <p class="text-xl md:text-2xl font-light mb-8">Premium supplements for maximum results</p>
+                <a href="{{ url_for('shop.shop', category=3) }}" 
+                   class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-10 py-4 rounded-lg shadow-lg transition-all duration-300 inline-block text-lg">
+                    Shop Supplements <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="carousel-slide relative h-full">
+        <img src="/img/carousel/C4.png" alt="FitFuel Hero 4" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center z-10 px-4">
+            <div class="text-white text-center max-w-4xl">
+                <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight drop-shadow-lg">Essential Accessories</h1>
+                <p class="text-xl md:text-2xl font-light mb-8">Everything you need for the perfect workout</p>
+                <a href="{{ url_for('shop.shop', category=1) }}" 
+                   class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-10 py-4 rounded-lg shadow-lg transition-all duration-300 inline-block text-lg">
+                    View Accessories <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="carousel-slide relative h-full">
+        <img src="/img/carousel/C5.png" alt="FitFuel Hero 5" class="absolute inset-0 w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center z-10 px-4">
+            <div class="text-white text-center max-w-4xl">
+                <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight drop-shadow-lg">Achieve Your Goals</h1>
+                <p class="text-xl md:text-2xl font-light mb-8">Join thousands of satisfied athletes</p>
+                <a href="{{ url_for('shop.shop') }}" 
+                   class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-10 py-4 rounded-lg shadow-lg transition-all duration-300 inline-block text-lg">
+                    Start Shopping <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Arrows -->
+    <button onclick="changeSlide(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white bg-opacity-20 hover:bg-opacity-40 text-white p-4 rounded-full backdrop-blur-sm transition-all duration-300">
+        <i class="fas fa-chevron-left text-2xl"></i>
+    </button>
+    <button onclick="changeSlide(1)" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white bg-opacity-20 hover:bg-opacity-40 text-white p-4 rounded-full backdrop-blur-sm transition-all duration-300">
+        <i class="fas fa-chevron-right text-2xl"></i>
+    </button>
+
+    <!-- Dots Indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex space-x-3">
+        <button onclick="goToSlide(0)" class="carousel-dot w-3 h-3 rounded-full bg-white bg-opacity-50 hover:bg-opacity-100 transition-all duration-300"></button>
+        <button onclick="goToSlide(1)" class="carousel-dot w-3 h-3 rounded-full bg-white bg-opacity-50 hover:bg-opacity-100 transition-all duration-300"></button>
+        <button onclick="goToSlide(2)" class="carousel-dot w-3 h-3 rounded-full bg-white bg-opacity-50 hover:bg-opacity-100 transition-all duration-300"></button>
+        <button onclick="goToSlide(3)" class="carousel-dot w-3 h-3 rounded-full bg-white bg-opacity-50 hover:bg-opacity-100 transition-all duration-300"></button>
+        <button onclick="goToSlide(4)" class="carousel-dot w-3 h-3 rounded-full bg-white bg-opacity-50 hover:bg-opacity-100 transition-all duration-300"></button>
+    </div>
+</section>
+
+<!-- Promotional Banner Section -->
+<section class="py-8 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="relative overflow-hidden rounded-2xl shadow-xl">
+            <img src="/img/Banner/banner2.png" alt="Special Promotion" class="w-full h-auto object-cover">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent flex items-center">
+                <div class="container mx-auto px-8 py-12 md:py-16">
+                    <div class="max-w-2xl">
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mb-4 drop-shadow-lg">Special Promotion</h2>
+                        <p class="text-xl md:text-2xl text-white mb-6 font-light">Get exclusive deals and discounts on premium fitness products</p>
+                        <a href="{{ url_for('shop.shop') }}" 
+                           class="inline-block bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-8 py-3 rounded-lg shadow-lg transition-all duration-300 text-lg">
+                            Shop Now <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Best Selling Products -->
+<section class="py-16 bg-slate-50">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="font-heading text-4xl font-bold text-slate-800 mb-4">Best Selling Products</h2>
+            <p class="text-xl text-slate-600">Top-performing items based on actual sales data</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {% for item in best_selling_products[:8] %}
+            {% set product = item.product %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition">
+                <a href="{{ url_for('main.product_detail', product_id=product.product_id) }}">
+                    {% if product.images %}
+                        {% set images = product.images|from_json %}
+                        <img src="{{ url_for('static', filename=images[0] if images else 'img/placeholder.svg') }}" 
+                             alt="{{ product.name }}" 
+                             class="w-full h-64 object-cover">
+                    {% else %}
+                        <div class="w-full h-64 bg-gray-200 flex items-center justify-center">
+                            <span class="text-gray-400">No Image</span>
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-2">{{ product.name }}</h3>
+                    <p class="text-emerald-600 font-bold text-xl">₱{{ "%.2f"|format(product.price) }}</p>
+                    {% if product.is_best_seller %}
+                        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded mt-2">Best Seller</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Hero Carousel
+let currentSlide = 0;
+const slides = document.querySelectorAll('.carousel-slide');
+const dots = document.querySelectorAll('.carousel-dot');
+let autoPlayInterval;
+
+function showSlide(index) {
+    // Hide all slides
+    slides.forEach(slide => {
+        slide.classList.remove('active');
+    });
+    
+    // Update dots
+    dots.forEach(dot => {
+        dot.classList.remove('bg-opacity-100');
+        dot.classList.add('bg-opacity-50');
+    });
+    
+    // Show current slide
+    if (index >= slides.length) {
+        currentSlide = 0;
+    } else if (index < 0) {
+        currentSlide = slides.length - 1;
+    } else {
+        currentSlide = index;
+    }
+    
+    slides[currentSlide].classList.add('active');
+    dots[currentSlide].classList.remove('bg-opacity-50');
+    dots[currentSlide].classList.add('bg-opacity-100');
+}
+
+function changeSlide(direction) {
+    showSlide(currentSlide + direction);
+    // Reset auto-play timer
+    clearInterval(autoPlayInterval);
+    startAutoPlay();
+}
+
+function goToSlide(index) {
+    showSlide(index);
+    // Reset auto-play timer
+    clearInterval(autoPlayInterval);
+    startAutoPlay();
+}
+
+function startAutoPlay() {
+    autoPlayInterval = setInterval(() => {
+        showSlide(currentSlide + 1);
+    }, 5000); // Change slide every 5 seconds
+}
+
+// Initialize carousel
+showSlide(0);
+startAutoPlay();
+
+// Pause auto-play on hover
+const carouselSection = document.querySelector('section.relative.h-screen');
+if (carouselSection) {
+    carouselSection.addEventListener('mouseenter', () => {
+        clearInterval(autoPlayInterval);
+    });
+    
+    carouselSection.addEventListener('mouseleave', () => {
+        startAutoPlay();
+    });
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+        changeSlide(-1);
+    } else if (e.key === 'ArrowRight') {
+        changeSlide(1);
+    }
+});
+</script>
+{% endblock %}

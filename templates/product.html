@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - FitFuel{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8 mt-16">
+    <div class="container mx-auto px-4">
+        <!-- Breadcrumb -->
+        <div class="mb-6">
+            <nav class="flex text-gray-600 text-sm">
+                <a href="{{ url_for('main.index') }}" class="hover:text-emerald-600">Home</a>
+                <span class="mx-2">/</span>
+                <a href="{{ url_for('shop.shop') }}" class="hover:text-emerald-600">Shop</a>
+                <span class="mx-2">/</span>
+                <a href="{{ url_for('shop.shop', category=product.category_id) }}" class="hover:text-emerald-600">{{ product.category.name }}</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-800">{{ product.name }}</span>
+            </nav>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8">
+                <!-- Product Images -->
+                <div>
+                    <div class="relative bg-gray-100 rounded-lg overflow-hidden mb-4" style="padding-bottom: 100%;">
+                        {% if product.images %}
+                            {% set img = product.images|from_json if product.images is string else product.images %}
+                            {% if img and img|length > 0 %}
+                                <img id="mainImage" src="/{{ img[0] }}" alt="{{ product.name }}" class="absolute inset-0 w-full h-full object-contain">
+                            {% else %}
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <i class="fas fa-image text-gray-400 text-6xl"></i>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <i class="fas fa-image text-gray-400 text-6xl"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Thumbnail Images -->
+                    {% if product.images %}
+                        {% set img = product.images|from_json if product.images is string else product.images %}
+                        {% if img and img|length > 1 %}
+                        <div class="grid grid-cols-4 gap-2">
+                            {% for image in img[:4] %}
+                            <button onclick="changeImage('/{{ image }}')" 
+                                    class="border-2 border-gray-200 rounded-lg overflow-hidden hover:border-emerald-500 transition-colors">
+                                <img src="/{{ image }}" alt="{{ product.name }}" class="w-full h-20 object-contain">
+                            </button>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <!-- Product Info -->
+                <div class="flex flex-col">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ product.name }}</h1>
+                    {% if review_count %}
+                    <div class="flex items-center mb-4">
+                        {% set rounded = (avg_rating or 0)|round(0,'floor') %}
+                        {% for i in range(1,6) %}
+                            <i class="fas fa-star {% if i <= rounded %}text-yellow-400{% else %}text-gray-300{% endif %} mr-1"></i>
+                        {% endfor %}
+                        <span class="ml-2 text-sm text-gray-600">{{ '%.1f'|format(avg_rating) }} ({{ review_count }} review{{ '' if review_count==1 else 's' }})</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Category & Brand -->
+                    <div class="flex items-center space-x-3 mb-4">
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold">
+                            {{ product.category.name }}
+                        </span>
+                        {% if product.subcategory %}
+                        <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+                            {{ product.subcategory.name }}
+                        </span>
+                        {% endif %}
+                        {% if product.is_best_seller %}
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-semibold">
+                            <i class="fas fa-star mr-1"></i>Best Seller
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Price -->
+                    <div class="mb-6">
+                        <div class="flex items-baseline space-x-3">
+                            <span class="text-4xl font-bold text-emerald-600">₱{{ "%.2f"|format(product.price) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Stock Status -->
+                    <div class="mb-6">
+                        {% if product.stock > 10 %}
+                            <p class="text-green-600 font-semibold">
+                                <i class="fas fa-check-circle mr-2"></i>In Stock ({{ product.stock }} available)
+                            </p>
+                        {% elif product.stock > 0 %}
+                            <p class="text-yellow-600 font-semibold">
+                                <i class="fas fa-exclamation-circle mr-2"></i>Low Stock (Only {{ product.stock }} left!)
+                            </p>
+                        {% else %}
+                            <p class="text-red-600 font-semibold">
+                                <i class="fas fa-times-circle mr-2"></i>Out of Stock
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Description</h3>
+                        <p class="text-gray-700 leading-relaxed">{{ product.description or 'No description available.' }}</p>
+                    </div>
+
+                    <!-- Quantity Selector -->
+                    <div class="mb-6">
+                        <label class="text-sm font-semibold text-gray-700 mb-2 block">Quantity</label>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center border-2 border-gray-300 rounded-lg">
+                                <button type="button" onclick="decrementQty()" class="px-4 py-2 hover:bg-gray-100 transition-colors">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number" id="quantity" value="1" min="1" max="{{ product.stock }}" 
+                                       class="w-16 text-center border-x-2 border-gray-300 py-2 focus:outline-none">
+                                <button type="button" onclick="incrementQty()" class="px-4 py-2 hover:bg-gray-100 transition-colors">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <span class="text-sm text-gray-600">{{ product.stock }} available</span>
+                        </div>
+                    </div>
+
+                    <!-- Add to Cart Button -->
+                    <form id="addToCartForm" class="space-y-3 mb-6">
+                        <input type="hidden" name="product_id" value="{{ product.product_id }}">
+                        <button type="submit" 
+                                {% if product.stock == 0 %}disabled{% endif %}
+                                class="w-full bg-emerald-600 text-white py-4 px-6 rounded-lg font-bold text-lg hover:bg-emerald-700 transition-colors flex items-center justify-center space-x-2
+                                       {% if product.stock == 0 %}opacity-50 cursor-not-allowed{% endif %}">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>{% if product.stock == 0 %}Out of Stock{% else %}Add to Cart{% endif %}</span>
+                        </button>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" onclick="addToWishlist({{ product.product_id }})"
+                                    class="bg-white border-2 border-emerald-600 text-emerald-600 py-3 px-6 rounded-lg font-semibold hover:bg-emerald-50 transition-colors flex items-center justify-center space-x-2">
+                                <i class="fas fa-heart"></i>
+                                <span>Wishlist</span>
+                            </button>
+                            <a href="{{ url_for('shop.shop') }}" 
+                               class="bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-semibold hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2">
+                                <i class="fas fa-store"></i>
+                                <span>Continue Shopping</span>
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Product Details -->
+                    <div class="border-t pt-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Product Details</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between py-2 border-b">
+                                <span class="text-gray-600">SKU:</span>
+                                <span class="font-semibold">{{ product.sku or 'N/A' }}</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b">
+                                <span class="text-gray-600">Category:</span>
+                                <span class="font-semibold">{{ product.category.name }}</span>
+                            </div>
+                            {% if product.subcategory %}
+                            <div class="flex justify-between py-2 border-b">
+                                <span class="text-gray-600">Subcategory:</span>
+                                <span class="font-semibold">{{ product.subcategory.name }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="flex justify-between py-2">
+                                <span class="text-gray-600">Availability:</span>
+                                <span class="font-semibold">{{ 'In Stock' if product.stock > 0 else 'Out of Stock' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="mt-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6">Customer Reviews</h2>
+            {% if reviews %}
+            <div class="space-y-4">
+                {% for r in reviews %}
+                <div class="bg-white rounded-lg shadow p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="font-semibold">{{ r.user.username if r.user else 'Customer' }}</div>
+                        <div class="text-sm text-gray-500">{{ r.created_at.strftime('%Y-%m-%d') if r.created_at else '' }}</div>
+                    </div>
+                    <div class="mt-1">
+                        {% for i in range(1,6) %}
+                            <i class="fas fa-star {% if i <= r.rating %}text-yellow-400{% else %}text-gray-300{% endif %} mr-1"></i>
+                        {% endfor %}
+                    </div>
+                    {% if r.comment %}
+                    <p class="mt-2 text-gray-700">{{ r.comment }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white rounded-lg shadow p-8 text-center text-gray-600">No reviews yet.</div>
+            {% endif %}
+            
+        </div>
+
+        <!-- Related Products -->
+        {% if related_products %}
+        <div class="mt-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6">You May Also Like</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for related in related_products %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow">
+                    <a href="{{ url_for('main.product_detail', product_id=related.product_id) }}">
+                        <div class="aspect-square bg-gray-100 flex items-center justify-center overflow-hidden">
+                            {% if related.images %}
+                                {% set img = related.images|from_json if related.images is string else related.images %}
+                                {% if img and img|length > 0 %}
+                                    <img src="/{{ img[0] }}" alt="{{ related.name }}" class="w-full h-full object-contain hover:scale-105 transition-transform duration-300">
+                                {% else %}
+                                    <i class="fas fa-image text-gray-400 text-4xl"></i>
+                                {% endif %}
+                            {% else %}
+                                <i class="fas fa-image text-gray-400 text-4xl"></i>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="p-4">
+                        <p class="text-xs text-gray-500 mb-1">{{ related.category.name }}</p>
+                        <h3 class="font-semibold text-gray-900 mb-2 line-clamp-2">
+                            <a href="{{ url_for('main.product_detail', product_id=related.product_id) }}" class="hover:text-emerald-600">
+                                {{ related.name }}
+                            </a>
+                        </h3>
+                        <p class="text-xl font-bold text-emerald-600 mb-3">₱{{ "%.2f"|format(related.price) }}</p>
+                        <button onclick="quickAddToCart({{ related.product_id }})" 
+                                {% if related.stock == 0 %}disabled{% endif %}
+                                class="w-full bg-black text-white py-2 rounded-lg hover:bg-gray-800 transition {% if related.stock == 0 %}opacity-50 cursor-not-allowed{% endif %}">
+                            {% if related.stock == 0 %}Out of Stock{% else %}<i class="fas fa-cart-plus mr-2"></i>Add to Cart{% endif %}
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Hide number input spinners (Chrome, Safari, Edge, Opera) */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+/* Hide number input spinners (Firefox) */
+input[type=number] {
+    -moz-appearance: textfield;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Validate review form before submit
+const reviewForm = document.getElementById('reviewForm');
+if (reviewForm) {
+  reviewForm.addEventListener('submit', function(e) {
+    const rating = reviewForm.querySelector('select[name="rating"]').value;
+    if (!rating) {
+      e.preventDefault();
+      alert('Please select a rating (1-5 stars).');
+    }
+  });
+}
+const maxStock = {{ product.stock }};
+
+function incrementQty() {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) < maxStock) {
+        input.value = parseInt(input.value) + 1;
+    }
+}
+
+function decrementQty() {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+}
+
+function changeImage(src) {
+    document.getElementById('mainImage').src = src;
+}
+
+// Add to Cart Form
+document.getElementById('addToCartForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const button = this.querySelector('button[type="submit"]');
+    const originalText = button.innerHTML;
+    const quantity = document.getElementById('quantity').value;
+    
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Adding...';
+    
+    try {
+        const formData = new FormData();
+        formData.append('product_id', {{ product.product_id }});
+        formData.append('quantity', quantity);
+        
+        const response = await fetch('/add-to-cart', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast(data.message || 'Product added to cart!', 'success');
+            
+            // Update cart count in header if it exists
+            const cartCount = document.querySelector('.cart-count');
+            if (cartCount && data.cart_count !== undefined) {
+                cartCount.textContent = data.cart_count;
+            }
+            
+            button.innerHTML = '<i class="fas fa-check mr-2"></i>Added!';
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 2000);
+        } else {
+            showToast(data.message || 'Failed to add to cart', 'error');
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('An error occurred. Please try again.', 'error');
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+});
+
+function addToWishlist(productId) {
+    fetch('/wishlist/toggle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `product_id=${productId}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(data.message, 'success');
+        } else {
+            showToast(data.message || 'Failed to update wishlist', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('An error occurred', 'error');
+    });
+}
+
+function quickAddToCart(productId) {
+    const formData = new FormData();
+    formData.append('product_id', productId);
+    formData.append('quantity', 1);
+    
+    fetch('/add-to-cart', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            showToast(data.message || 'Product added to cart!', 'success');
+            
+            // Update cart count in header if it exists
+            const cartCount = document.querySelector('.cart-count');
+            if (cartCount && data.cart_count !== undefined) {
+                cartCount.textContent = data.cart_count;
+            }
+        } else {
+            showToast(data.message || 'Failed to add to cart', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('An error occurred. Please try again.', 'error');
+    });
+}
+
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `fixed top-20 right-4 z-50 px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 ${
+        type === 'success' ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
+    }`;
+    toast.innerHTML = `
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.transform = 'translateX(0)';
+    }, 10);
+    
+    setTimeout(() => {
+        toast.style.transform = 'translateX(400px)';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FitFuel{% endblock %}</title>
+    <link rel="icon" href="/img/LOGO-Fitfuel.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    {% block extra_css %}{% endblock %}
+    <style>
+        .font-body { font-family: system-ui, -apple-system, sans-serif; }
+        .font-heading { font-family: 'Cousine', monospace; }
+    </style>
+</head>
+<body class="font-body bg-white text-slate-600">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="fixed top-4 right-4 z-50 space-y-2">
+                {% for category, message in messages %}
+                    <div class="px-4 py-3 rounded-lg shadow-lg {% if category == 'success' %}bg-green-100 border border-green-400 text-green-700{% elif category == 'error' %}bg-red-100 border border-red-400 text-red-700{% else %}bg-blue-100 border border-blue-400 text-blue-700{% endif %}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Global Header -->
+    {% block header %}
+    <!-- Utility bar removed: keep single main header -->
+
+    <!-- Second Navigation Bar -->
+    <nav class="sticky top-0 z-50 bg-black border-b border-white py-4 backdrop-blur">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="{{ url_for('main.index') }}" class="flex items-center">
+                    <img src="/img/LOGO-Fitfuel.png" width="75" height="auto" alt="LOGO">
+                </a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{{ url_for('main.index') }}" class="text-white hover:text-emerald-400 transition-colors">Home</a>
+                    <a href="{{ url_for('shop.shop') }}" class="text-white hover:text-emerald-400 transition-colors">Shop</a>
+                    <!-- Header Search removed: search remains on Shop page only -->
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('profile.profile') }}" class="text-white hover:text-emerald-400 transition-colors cursor-pointer relative z-10" style="pointer-events: auto !important;">Profile</a>
+                        <a href="{{ url_for('wishlist.view_wishlist') }}" class="text-white hover:text-emerald-400 transition-colors">
+                            <i class="fas fa-heart mr-1"></i>Wishlist
+                        </a>
+                        <a href="{{ url_for('cart.view_cart') }}" class="relative text-white hover:text-emerald-400 transition-colors">
+                            <i class="fas fa-shopping-cart mr-1"></i>Cart
+                            <span class="cart-count absolute -top-2 -right-3 bg-emerald-500 text-white text-xs rounded-full px-1.5 py-0.5">{{ cart_count or 0 }}</span>
+                        </a>
+                        {% if current_user.is_admin() %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="text-emerald-400 hover:text-emerald-300 transition-colors">Admin</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="bg-emerald-600 text-white px-6 py-2 rounded hover:bg-emerald-700 transition-colors">Login</a>
+                    {% endif %}
+                </div>
+
+                <!-- Profile Dropdown (when logged in) -->
+                {% if current_user.is_authenticated %}
+                <div class="relative md:hidden">
+                    <button id="profileBtn" class="text-white hover:text-emerald-400 transition-colors">
+                        <i class="fas fa-user-circle text-2xl"></i>
+                    </button>
+                    <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50">
+                        <a href="{{ url_for('profile.profile') }}" class="block px-4 py-2 text-gray-800 hover:bg-emerald-50 cursor-pointer">Profile</a>
+                        <a href="{{ url_for('profile.my_orders') }}" class="block px-4 py-2 text-gray-800 hover:bg-emerald-50">My Orders</a>
+                        <a href="{{ url_for('wishlist.view_wishlist') }}" class="block px-4 py-2 text-gray-800 hover:bg-emerald-50">Wishlist</a>
+                        <a href="{{ url_for('cart.view_cart') }}" class="block px-4 py-2 text-gray-800 hover:bg-emerald-50">Cart</a>
+                        {% if current_user.is_admin() %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="block px-4 py-2 text-emerald-600 hover:bg-emerald-50">Admin Dashboard</a>
+                        {% endif %}
+                        <hr class="my-2">
+                        <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-red-600 hover:bg-red-50">Logout</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-white" id="mobileMenuBtn">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    {% endblock %}
+    
+    {% block content %}{% endblock %}
+    
+    <!-- Global Footer -->
+    {% block footer %}
+    <footer class="bg-gray-900 text-white py-12 border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- About -->
+                <div>
+                    <h3 class="text-2xl font-bold text-white mb-4">FitFuel</h3>
+                    <p class="text-gray-400 mb-4 text-sm leading-relaxed">Your ultimate destination for premium fitness equipment, supplements, and accessories.</p>
+                    <div class="flex space-x-3">
+                        <a href="https://www.facebook.com/fitfuel" target="_blank" 
+                           class="w-10 h-10 bg-gray-800 hover:bg-emerald-500 rounded-full flex items-center justify-center transition-all duration-300">
+                            <i class="fab fa-facebook-f text-sm"></i>
+                        </a>
+                        <a href="https://www.instagram.com/fitfuel" target="_blank" 
+                           class="w-10 h-10 bg-gray-800 hover:bg-emerald-500 rounded-full flex items-center justify-center transition-all duration-300">
+                            <i class="fab fa-instagram text-sm"></i>
+                        </a>
+                        <a href="https://twitter.com/fitfuel" target="_blank" 
+                           class="w-10 h-10 bg-gray-800 hover:bg-emerald-500 rounded-full flex items-center justify-center transition-all duration-300">
+                            <i class="fab fa-twitter text-sm"></i>
+                        </a>
+                        <a href="https://www.youtube.com/fitfuel" target="_blank" 
+                           class="w-10 h-10 bg-gray-800 hover:bg-emerald-500 rounded-full flex items-center justify-center transition-all duration-300">
+                            <i class="fab fa-youtube text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-semibold text-white text-lg mb-4">Quick Links</h4>
+                    <ul class="space-y-2.5">
+                        <li><a href="{{ url_for('main.index') }}" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Home</a></li>
+                        <li><a href="{{ url_for('shop.shop') }}" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Shop</a></li>
+                        {% if current_user.is_authenticated %}
+                            <li><a href="{{ url_for('profile.profile') }}" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Profile</a></li>
+                            <li><a href="{{ url_for('wishlist.view_wishlist') }}" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Wishlist</a></li>
+                        {% endif %}
+                        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">About Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Categories -->
+                <div>
+                    <h4 class="font-semibold text-white text-lg mb-4">Categories</h4>
+                    <ul class="space-y-2.5">
+                        <li><a href="{{ url_for('shop.shop', category=2) }}" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Gym Equipment</a></li>
+                        <li><a href="{{ url_for('shop.shop', category=3) }}" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Supplements</a></li>
+                        <li><a href="{{ url_for('shop.shop', category=1) }}" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Accessories</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Customer Service -->
+                <div>
+                    <h4 class="font-semibold text-white text-lg mb-4">Customer Service</h4>
+                    <ul class="space-y-2.5">
+                        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Shipping Info</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Returns</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">Track Order</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-emerald-400 transition-colors text-sm">FAQs</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-6 text-center">
+                <p class="text-gray-500 text-sm">
+                    &copy; {{ current_year or 2025 }} FitFuel. All rights reserved. | 
+                    <a href="#" class="hover:text-emerald-400 transition-colors">Privacy Policy</a> | 
+                    <a href="#" class="hover:text-emerald-400 transition-colors">Terms of Service</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+    {% endblock %}
+    
+    {% block extra_js %}{% endblock %}
+
+    <!-- Global JavaScript for header functionality -->
+    <script>
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const profileBtn = document.getElementById('profileBtn');
+            const profileDropdown = document.getElementById('profileDropdown');
+
+            // Mobile menu functionality (add your mobile menu HTML when needed)
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    // Add mobile menu functionality here
+                    console.log('Mobile menu clicked');
+                });
+            }
+
+            // Profile dropdown toggle
+            if (profileBtn && profileDropdown) {
+                profileBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    profileDropdown.classList.toggle('hidden');
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (profileDropdown && !profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                        profileDropdown.classList.add('hidden');
+                    }
+                });
+                
+                // Allow clicks on dropdown links to work properly
+                const dropdownLinks = profileDropdown.querySelectorAll('a');
+                dropdownLinks.forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        // Allow navigation - don't prevent default
+                        profileDropdown.classList.add('hidden');
+                    });
+                });
+            }
+            
+            // Ensure all navigation links are clickable
+            const navLinks = document.querySelectorAll('nav a');
+            navLinks.forEach(link => {
+                link.style.pointerEvents = 'auto';
+                link.style.cursor = 'pointer';
+            });
+            
+            // Explicitly ensure Profile link is clickable
+            const profileLinks = document.querySelectorAll('a[href="/profile"], a[href*="/profile"]');
+            profileLinks.forEach(link => {
+                link.style.pointerEvents = 'auto';
+                link.style.cursor = 'pointer';
+                link.style.zIndex = '100';
+                link.addEventListener('click', function(e) {
+                    console.log('Profile link clicked');
+                    // Allow normal link navigation - don't prevent default
+                }, true); // Use capture phase to ensure it fires
+            });
+        });
+    </script>
+    <!-- Removed auto-port redirect to avoid breaking when server runs on 5000 -->
+</body>
+</html>
+

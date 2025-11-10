@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.order_id }} - FitFuel Admin{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-100">
+  <nav class="bg-white shadow-sm border-b">
+    <div class="container mx-auto px-4 py-3">
+      <div class="flex items-center justify-between">
+        <h1 class="text-xl font-bold text-gray-800">Admin Panel</h1>
+        <div class="flex items-center space-x-4">
+          <a href="{{ url_for('admin.dashboard') }}" class="text-gray-600 hover:text-emerald-500">Dashboard</a>
+          <a href="{{ url_for('admin.orders') }}" class="text-emerald-500 font-semibold">Orders</a>
+          <a href="{{ url_for('main.index') }}" class="text-gray-600 hover:text-emerald-500">Back to Site</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mx-auto px-4 py-8 max-w-5xl">
+    <div class="mb-6">
+      <h2 class="text-3xl font-bold text-gray-800">Order #{{ order.order_id }}</h2>
+      <p class="text-gray-600 mt-1">Placed {{ order.created_at.strftime('%B %d, %Y %I:%M %p') if order.created_at else '' }}</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Order Summary -->
+      <div class="bg-white rounded-lg shadow p-6 lg:col-span-2">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Items</h3>
+        <div class="divide-y">
+          {% set items = order.order_items.all() %}
+          {% for oi in items %}
+          <div class="py-3 flex justify-between items-start">
+            <div>
+              <div class="font-semibold text-gray-800">{{ oi.product.name if oi.product else 'Product #' ~ oi.product_id }}</div>
+              <div class="text-sm text-gray-600">Qty: {{ oi.quantity }}</div>
+            </div>
+            <div class="text-emerald-600 font-bold">₱{{ '%.2f'|format(oi.price) }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="pt-4 mt-4 border-t flex justify-end">
+          <div class="text-right">
+            <div class="text-sm text-gray-600">Subtotal</div>
+            <div class="text-2xl font-bold text-gray-900">₱{{ '%.2f'|format(order.total_amount) }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer & Status -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-xl font-semibold text-gray-800 mb-3">Customer</h3>
+          <div class="text-gray-800 font-semibold">{{ order.user.username if order.user else 'N/A' }}</div>
+          <div class="text-gray-600 text-sm">{{ order.user.email if order.user else '' }}</div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+          <h3 class="text-xl font-semibold text-gray-800 mb-3">Status</h3>
+          <form id="statusForm" action="{{ url_for('admin.update_order_status', order_id=order.order_id) }}" method="POST" class="flex space-x-3">
+            <select name="status" id="statusSelect" class="px-3 py-2 border rounded">
+              {% for s in ['pending','processing','shipped','delivered','cancelled','returned','refunded'] %}
+              <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s.title() }}</option>
+              {% endfor %}
+            </select>
+            <button id="updateBtn" type="submit" class="px-4 py-2 bg-emerald-500 text-white rounded hover:bg-emerald-600">Update</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showToast(message, type = 'success') {
+  const wrap = document.createElement('div');
+  wrap.style.position = 'fixed';
+  wrap.style.top = '16px';
+  wrap.style.right = '16px';
+  wrap.style.zIndex = '9999';
+  const toast = document.createElement('div');
+  toast.className = 'px-4 py-3 rounded-lg shadow-lg';
+  toast.style.background = type === 'success' ? '#DCFCE7' : '#FEE2E2';
+  toast.style.border = '1px solid ' + (type === 'success' ? '#22C55E' : '#EF4444');
+  toast.style.color = type === 'success' ? '#166534' : '#991B1B';
+  toast.textContent = message;
+  wrap.appendChild(toast);
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 1500);
+}
+// Intercept submit to avoid navigating to raw JSON
+async function submitStatus(e){
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const btn = document.getElementById('updateBtn');
+  const select = document.getElementById('statusSelect');
+  const form = document.getElementById('statusForm');
+  btn.disabled = true; btn.textContent = 'Updating...';
+  try {
+    const res = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ status: select.value })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data && data.success) {
+      btn.textContent = 'Updated';
+      showToast('Order status updated', 'success');
+      setTimeout(() => window.location.reload(), 800);
+    } else {
+      showToast('Failed to update status', 'error');
+      btn.disabled = false; btn.textContent = 'Update';
+    }
+  } catch (err) {
+    showToast('Network error while updating', 'error');
+    btn.disabled = false; btn.textContent = 'Update';
+  }
+}
+
+// Attach handlers for both submit and button click
+document.getElementById('statusForm').addEventListener('submit', submitStatus);
+document.getElementById('updateBtn').addEventListener('click', submitStatus);
+</script>
+{% endblock %}
+
+

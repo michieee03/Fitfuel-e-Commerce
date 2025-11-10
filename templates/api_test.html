@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+{% block title %}Address API Test - FitFuel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .api-section {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .response-box {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 15px;
+        margin-top: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+    }
+    .success { color: #28a745; }
+    .error { color: #dc3545; }
+    .btn-test {
+        background: #17a2b8;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-right: 10px;
+    }
+    .btn-test:hover { background: #138496; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 mt-12">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8 text-center">
+        <i class="fas fa-code text-emerald-500 mr-3"></i>
+        Address API Test Console
+    </h1>
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Instructions -->
+        <div class="api-section bg-blue-50 border-l-4 border-blue-500">
+            <h3 class="text-xl font-bold text-blue-900 mb-2">
+                <i class="fas fa-info-circle mr-2"></i>Instructions
+            </h3>
+            <p class="text-blue-800">
+                This page demonstrates all the Address API endpoints. Click the buttons to test each endpoint.
+                You must be logged in to use these endpoints.
+            </p>
+        </div>
+
+        <!-- 1. Get All Addresses -->
+        <div class="api-section">
+            <h3 class="text-2xl font-bold text-gray-800 mb-3">
+                <span class="bg-green-500 text-white px-2 py-1 rounded text-sm mr-2">GET</span>
+                Get All Addresses
+            </h3>
+            <p class="text-gray-600 mb-3">Endpoint: <code>/api/addresses</code></p>
+            <button onclick="getAllAddresses()" class="btn-test">
+                <i class="fas fa-play mr-2"></i>Test Endpoint
+            </button>
+            <div id="response-all" class="response-box hidden"></div>
+        </div>
+
+        <!-- 2. Create New Address -->
+        <div class="api-section">
+            <h3 class="text-2xl font-bold text-gray-800 mb-3">
+                <span class="bg-blue-500 text-white px-2 py-1 rounded text-sm mr-2">POST</span>
+                Create New Address
+            </h3>
+            <p class="text-gray-600 mb-3">Endpoint: <code>/api/addresses</code></p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                <input type="text" id="create_full_name" placeholder="Full Name" value="Test User" class="px-3 py-2 border rounded">
+                <input type="text" id="create_phone" placeholder="Phone" value="09123456789" class="px-3 py-2 border rounded">
+                <input type="text" id="create_address1" placeholder="Address Line 1" value="123 Test Street" class="px-3 py-2 border rounded">
+                <input type="text" id="create_address2" placeholder="Address Line 2" value="Unit 4B" class="px-3 py-2 border rounded">
+                <select id="create_province" class="px-3 py-2 border rounded bg-white">
+                    <option value="">Select Province</option>
+                </select>
+                <select id="create_city" class="px-3 py-2 border rounded bg-white">
+                    <option value="">Select Province First</option>
+                </select>
+                <input type="text" id="create_postal" placeholder="Postal Code" value="1000" class="px-3 py-2 border rounded">
+                <input type="text" id="create_country" placeholder="Country" value="Philippines" class="px-3 py-2 border rounded">
+                <label class="flex items-center col-span-2">
+                    <input type="checkbox" id="create_default" class="mr-2">
+                    Set as default address
+                </label>
+            </div>
+            
+            <button onclick="createAddress()" class="btn-test">
+                <i class="fas fa-plus mr-2"></i>Create Address
+            </button>
+            <div id="response-create" class="response-box hidden"></div>
+        </div>
+
+        <!-- 3. Get Single Address -->
+        <div class="api-section">
+            <h3 class="text-2xl font-bold text-gray-800 mb-3">
+                <span class="bg-green-500 text-white px-2 py-1 rounded text-sm mr-2">GET</span>
+                Get Single Address
+            </h3>
+            <p class="text-gray-600 mb-3">Endpoint: <code>/api/addresses/:id</code></p>
+            <input type="number" id="get_address_id" placeholder="Address ID" value="1" class="px-3 py-2 border rounded mr-3">
+            <button onclick="getAddress()" class="btn-test">
+                <i class="fas fa-search mr-2"></i>Get Address
+            </button>
+            <div id="response-get" class="response-box hidden"></div>
+        </div>
+
+        <!-- 4. Update Address -->
+        <div class="api-section">
+            <h3 class="text-2xl font-bold text-gray-800 mb-3">
+                <span class="bg-yellow-500 text-white px-2 py-1 rounded text-sm mr-2">PUT</span>
+                Update Address
+            </h3>
+            <p class="text-gray-600 mb-3">Endpoint: <code>/api/addresses/:id</code></p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                <input type="number" id="update_address_id" placeholder="Address ID" value="1" class="px-3 py-2 border rounded">
+                <input type="text" id="update_city" placeholder="New City" value="Makati" class="px-3 py-2 border rounded">
+            </div>
+            
+            <button onclick="updateAddress()" class="btn-test">
+                <i class="fas fa-edit mr-2"></i>Update Address
+            </button>
+            <div id="response-update" class="response-box hidden"></div>
+        </div>
+
+        <!-- 5. Set Default Address -->
+        <div class="api-section">
+            <h3 class="text-2xl font-bold text-gray-800 mb-3">
+                <span class="bg-purple-500 text-white px-2 py-1 rounded text-sm mr-2">POST</span>
+                Set Default Address
+            </h3>
+            <p class="text-gray-600 mb-3">Endpoint: <code>/api/addresses/:id/set-default</code></p>
+            <input type="number" id="default_address_id" placeholder="Address ID" value="1" class="px-3 py-2 border rounded mr-3">
+            <button onclick="setDefaultAddress()" class="btn-test">
+                <i class="fas fa-star mr-2"></i>Set as Default
+            </button>
+            <div id="response-default" class="response-box hidden"></div>
+        </div>
+
+        <!-- 6. Validate Address -->
+        <div class="api-section">
+            <h3 class="text-2xl font-bold text-gray-800 mb-3">
+                <span class="bg-indigo-500 text-white px-2 py-1 rounded text-sm mr-2">POST</span>
+                Validate Address
+            </h3>
+            <p class="text-gray-600 mb-3">Endpoint: <code>/api/addresses/validate</code></p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                <input type="text" id="validate_full_name" placeholder="Full Name" value="J" class="px-3 py-2 border rounded">
+                <input type="text" id="validate_phone" placeholder="Phone" value="123" class="px-3 py-2 border rounded">
+            </div>
+            
+            <button onclick="validateAddress()" class="btn-test">
+                <i class="fas fa-check-circle mr-2"></i>Validate (should fail)
+            </button>
+            <div id="response-validate" class="response-box hidden"></div>
+        </div>
+
+        <!-- 7. Delete Address -->
+        <div class="api-section">
+            <h3 class="text-2xl font-bold text-gray-800 mb-3">
+                <span class="bg-red-500 text-white px-2 py-1 rounded text-sm mr-2">DELETE</span>
+                Delete Address
+            </h3>
+            <p class="text-gray-600 mb-3">Endpoint: <code>/api/addresses/:id</code></p>
+            <input type="number" id="delete_address_id" placeholder="Address ID" value="1" class="px-3 py-2 border rounded mr-3">
+            <button onclick="deleteAddress()" class="btn-test bg-red-600 hover:bg-red-700">
+                <i class="fas fa-trash mr-2"></i>Delete Address
+            </button>
+            <div id="response-delete" class="response-box hidden"></div>
+        </div>
+
+        <!-- API Documentation Link -->
+        <div class="api-section bg-emerald-50 border-l-4 border-emerald-500 text-center">
+            <h3 class="text-xl font-bold text-emerald-900 mb-2">
+                <i class="fas fa-book mr-2"></i>Full API Documentation
+            </h3>
+            <p class="text-emerald-800 mb-3">
+                For complete API documentation, see <code>API_DOCUMENTATION.md</code>
+            </p>
+            <a href="{{ url_for('main.index') }}" class="inline-block bg-emerald-500 text-white px-6 py-2 rounded hover:bg-emerald-600">
+                <i class="fas fa-home mr-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Load provinces on page load
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadProvincesForTest();
+});
+
+// Load provinces for test form
+async function loadProvincesForTest() {
+    try {
+        const response = await fetch('/api/locations/provinces');
+        const data = await response.json();
+        
+        if (data.success) {
+            const provinceSelect = document.getElementById('create_province');
+            provinceSelect.innerHTML = '<option value="">Select Province</option>';
+            
+            data.provinces.forEach(province => {
+                const option = document.createElement('option');
+                option.value = province;
+                option.textContent = province;
+                provinceSelect.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading provinces:', error);
+    }
+}
+
+// Handle province change
+document.getElementById('create_province').addEventListener('change', async function() {
+    const province = this.value;
+    const citySelect = document.getElementById('create_city');
+    
+    if (!province) {
+        citySelect.innerHTML = '<option value="">Select Province First</option>';
+        citySelect.disabled = true;
+        return;
+    }
+    
+    citySelect.innerHTML = '<option value="">Loading cities...</option>';
+    citySelect.disabled = true;
+    
+    try {
+        const response = await fetch(`/api/locations/cities/${encodeURIComponent(province)}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            citySelect.innerHTML = '<option value="">Select City</option>';
+            
+            data.cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city;
+                option.textContent = city;
+                citySelect.appendChild(option);
+            });
+            
+            citySelect.disabled = false;
+        }
+    } catch (error) {
+        console.error('Error loading cities:', error);
+        citySelect.innerHTML = '<option value="">Error loading cities</option>';
+    }
+});
+
+function showResponse(elementId, data, isError = false) {
+    const element = document.getElementById(elementId);
+    element.classList.remove('hidden');
+    element.innerHTML = `<pre class="${isError ? 'error' : 'success'}">${JSON.stringify(data, null, 2)}</pre>`;
+}
+
+async function getAllAddresses() {
+    try {
+        const response = await fetch('/api/addresses');
+        const data = await response.json();
+        showResponse('response-all', data, !data.success);
+    } catch (error) {
+        showResponse('response-all', { error: error.message }, true);
+    }
+}
+
+async function createAddress() {
+    try {
+        const addressData = {
+            full_name: document.getElementById('create_full_name').value,
+            phone: document.getElementById('create_phone').value,
+            address_line1: document.getElementById('create_address1').value,
+            address_line2: document.getElementById('create_address2').value,
+            city: document.getElementById('create_city').value,
+            province: document.getElementById('create_province').value,
+            postal_code: document.getElementById('create_postal').value,
+            country: document.getElementById('create_country').value,
+            is_default: document.getElementById('create_default').checked
+        };
+        
+        const response = await fetch('/api/addresses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(addressData)
+        });
+        const data = await response.json();
+        showResponse('response-create', data, !data.success);
+    } catch (error) {
+        showResponse('response-create', { error: error.message }, true);
+    }
+}
+
+async function getAddress() {
+    try {
+        const id = document.getElementById('get_address_id').value;
+        const response = await fetch(`/api/addresses/${id}`);
+        const data = await response.json();
+        showResponse('response-get', data, !data.success);
+    } catch (error) {
+        showResponse('response-get', { error: error.message }, true);
+    }
+}
+
+async function updateAddress() {
+    try {
+        const id = document.getElementById('update_address_id').value;
+        const updates = {
+            city: document.getElementById('update_city').value
+        };
+        
+        const response = await fetch(`/api/addresses/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updates)
+        });
+        const data = await response.json();
+        showResponse('response-update', data, !data.success);
+    } catch (error) {
+        showResponse('response-update', { error: error.message }, true);
+    }
+}
+
+async function setDefaultAddress() {
+    try {
+        const id = document.getElementById('default_address_id').value;
+        const response = await fetch(`/api/addresses/${id}/set-default`, {
+            method: 'POST'
+        });
+        const data = await response.json();
+        showResponse('response-default', data, !data.success);
+    } catch (error) {
+        showResponse('response-default', { error: error.message }, true);
+    }
+}
+
+async function validateAddress() {
+    try {
+        const addressData = {
+            full_name: document.getElementById('validate_full_name').value,
+            phone: document.getElementById('validate_phone').value,
+            address_line1: "123 Test St",
+            city: "Manila",
+            province: "Metro Manila",
+            postal_code: "1000",
+            country: "Philippines"
+        };
+        
+        const response = await fetch('/api/addresses/validate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(addressData)
+        });
+        const data = await response.json();
+        showResponse('response-validate', data, !data.success);
+    } catch (error) {
+        showResponse('response-validate', { error: error.message }, true);
+    }
+}
+
+async function deleteAddress() {
+    const id = document.getElementById('delete_address_id').value;
+    if (!confirm(`Are you sure you want to delete address ${id}?`)) return;
+    
+    try {
+        const response = await fetch(`/api/addresses/${id}`, {
+            method: 'DELETE'
+        });
+        const data = await response.json();
+        showResponse('response-delete', data, !data.success);
+    } catch (error) {
+        showResponse('response-delete', { error: error.message }, true);
+    }
+}
+</script>
+{% endblock %}
+
